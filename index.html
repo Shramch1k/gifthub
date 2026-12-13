@@ -1,166 +1,219 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>GiftHub Mini App</title>
-    <script src="https://telegram.org"></script>
-    <script src="https://jsdelivr.net"></script>
-    <style>
-        body {
-            margin: 0;
-            padding: 0 0 70px 0;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: var(--tg-theme-bg-color, #181818);
-            color: var(--tg-theme-text-color, #ffffff);
-        }
-        .header {
-            padding: 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: var(--tg-theme-secondary-bg-color, #242424);
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-        }
-        .balance {
-            background: #2b5278;
-            padding: 6px 12px;
-            border-radius: 12px;
-            font-weight: bold;
-            font-size: 14px;
-        }
-        .content { padding: 16px; display: none; }
-        .content.active { display: block; }
-        .card {
-            background: var(--tg-theme-secondary-bg-color, #242424);
-            border-radius: 14px;
-            padding: 16px;
-            margin-bottom: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .btn {
-            background: var(--tg-theme-button-color, #3390ec);
-            color: var(--tg-theme-button-text-color, #ffffff);
-            border: none;
-            padding: 10px 16px;
-            border-radius: 10px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .navbar {
-            position: fixed;
-            bottom: 0;
-            width: 100%;
-            height: 60px;
-            background: var(--tg-theme-secondary-bg-color, #242424);
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            border-top: 1px solid rgba(255,255,255,0.1);
-        }
-        .nav-item {
-            color: var(--tg-theme-hint-color, #888888);
-            font-size: 12px;
-            text-align: center;
-            cursor: pointer;
-            flex: 1;
-        }
-        .nav-item.active {
-            color: var(--tg-theme-button-color, #3390ec);
-            font-weight: bold;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GiftHub</title>
+  <script src="https://telegram.org"></script>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { background: #0e1117; color: #fff; padding-bottom: 80px; }
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: #161b22; border-bottom: 1px solid #30363d; position: sticky; top: 0; z-index: 10; }
+    .user-box { display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: #3b82f6; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    .balance-btn { display: flex; align-items: center; gap: 6px; background: rgba(255, 184, 0, 0.15); border: 1px solid #ffb800; padding: 6px 12px; border-radius: 20px; color: #ffb800; font-weight: bold; cursor: pointer; }
+    .container { padding: 16px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    h2 { font-size: 18px; margin-bottom: 12px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 14px; text-align: center; }
+    .emoji { font-size: 46px; margin: 10px 0; }
+    .title { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+    .btn { width: 100%; padding: 10px; border: none; border-radius: 10px; background: #3b82f6; color: #fff; font-weight: bold; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; }
+    .btn-gold { background: #ffb800; color: #000; }
+    .game-box { background: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 20px; text-align: center; }
+    .slot { font-size: 54px; background: #0d1117; border: 2px solid #ffb800; border-radius: 14px; padding: 20px; margin: 16px 0; }
+    .topup-card { background: #161b22; border: 2px solid #30363d; border-radius: 14px; padding: 14px; text-align: center; cursor: pointer; }
+    .topup-card.selected { border-color: #ffb800; background: rgba(255, 184, 0, 0.1); }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; height: 65px; background: #161b22; border-top: 1px solid #30363d; display: flex; justify-content: space-around; align-items: center; }
+    .nav-btn { color: #8b949e; font-size: 12px; font-weight: 600; text-align: center; cursor: pointer; padding: 8px; }
+    .nav-btn.active { color: #3b82f6; }
+    .toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: #238636; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; display: none; z-index: 99; }
+  </style>
 </head>
 <body>
+  <svg width="0" height="0" style="display:none;">
+    <symbol id="star" viewBox="0 0 24 24">
+      <path fill="#FFB800" d="M12 1.8l2.95 6.26 6.85.88-5.03 4.76 1.28 6.8L12 17.18 5.95 20.5l1.28-6.8L2.2 8.94l6.85-.88L12 1.8z"/>
+    </symbol>
+  </svg>
 
-    <div class="header">
-        <div id="user-name" style="font-weight: bold;">Загрузка...</div>
-        <div class="balance" id="user-balance">⭐️ 0 Stars</div>
+  <div class="header">
+    <div class="user-box">
+      <div class="avatar" id="avatar">G</div>
+      <div>
+        <div id="userName" style="font-weight:bold; font-size:14px;">Гравець</div>
+        <div id="userId" style="font-size:11px; color:#8b949e;">ID: ...</div>
+      </div>
+    </div>
+    <div class="balance-btn" onclick="openTab('topup')">
+      <svg width="16" height="16"><use href="#star"/></svg>
+      <span id="balance">0</span>
+      <span>+</span>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="container">
+    <div id="tab-market" class="section active">
+      <h2>Магазин подарунків</h2>
+      <div class="grid" id="marketGrid"></div>
     </div>
 
-    <div id="tab-market" class="content active">
-        <h3>🛒 P2P Маркет подарков</h3>
-        <div class="card">
-            <div>
-                <div style="font-weight: bold;">🧸 Plush Pepe #1042</div>
-                <div style="font-size: 13px; color: #888;">Продавец: @crypto_king</div>
-            </div>
-            <button class="btn" onclick="alert('Скоро подключим оплату Stars!')">500 ⭐️</button>
+    <div id="tab-games" class="section">
+      <h2>Рулетка подарунків</h2>
+      <div class="game-box">
+        <p style="color:#8b949e; font-size:13px;">Вигравай до 200 зірок за один оберт!</p>
+        <div class="slot" id="slotDisplay">🎁</div>
+        <button class="btn btn-gold" id="spinBtn" onclick="spinGame()">
+          Крутити за 25 <svg width="16" height="16"><use href="#star"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="tab-topup" class="section">
+      <h2>Поповнити зірки</h2>
+      <div class="grid" style="margin-bottom:14px;">
+        <div class="topup-card selected" onclick="pickAmount(this, 50)">
+          <div style="font-size:18px; font-weight:bold; color:#ffb800;">50 ⭐</div>
+          <div style="font-size:11px; color:#8b949e;">Старт</div>
         </div>
-    </div>
-
-    <div id="tab-battles" class="content">
-        <h3>⚔️ PvP Битвы (Банк)</h3>
-        <div class="card">
-            <div>
-                <div style="font-weight: bold;">Комната #1 (1 на 1)</div>
-                <div style="font-size: 13px; color: #888;">Ставка: 100 ⭐️ | Игроков: 1/2</div>
-            </div>
-            <button class="btn" onclick="alert('Вход в дуэль!')">Войти</button>
+        <div class="topup-card" onclick="pickAmount(this, 100)">
+          <div style="font-size:18px; font-weight:bold; color:#ffb800;">100 ⭐</div>
+          <div style="font-size:11px; color:#3fb950;">Популярне</div>
         </div>
-    </div>
-
-    <div id="tab-sniper" class="content">
-        <h3>🎯 Радар редких лотов</h3>
-        <div class="card">
-            <div>
-                <div style="font-weight: bold;">VIP-доступ к радару</div>
-                <div style="font-size: 13px; color: #888;">Мгновенные уведомления о дешевых NFT</div>
-            </div>
-            <button class="btn" onclick="alert('Оплата VIP за Stars')">250 ⭐️</button>
+        <div class="topup-card" onclick="pickAmount(this, 250)">
+          <div style="font-size:18px; font-weight:bold; color:#ffb800;">250 ⭐</div>
+          <div style="font-size:11px; color:#3fb950;">Вигідно</div>
         </div>
-    </div>
-
-    <div id="tab-profile" class="content">
-        <h3>👤 Личный кабинет</h3>
-        <div class="card">
-            <div>Ваш баланс: <b id="profile-balance">0 ⭐️</b></div>
-            <button class="btn" onclick="alert('Пополнение через Telegram Stars')">Пополнить</button>
+        <div class="topup-card" onclick="pickAmount(this, 500)">
+          <div style="font-size:18px; font-weight:bold; color:#ffb800;">500 ⭐</div>
+          <div style="font-size:11px; color:#3fb950;">Максимум</div>
         </div>
+      </div>
+      <button class="btn btn-gold" onclick="payStars()" style="margin-bottom:10px;">
+        Оплатити <span id="payText">50</span> ⭐ через бота
+      </button>
+      <button class="btn" style="background:#21262d;" onclick="addTestStars()">
+        +100 зірок (Тестова кнопка)
+      </button>
     </div>
+  </div>
 
-    <div class="navbar">
-        <div class="nav-item active" onclick="switchTab('market', this)">🛒<br>Маркет</div>
-        <div class="nav-item" onclick="switchTab('battles', this)">⚔️<br>Битвы</div>
-        <div class="nav-item" onclick="switchTab('sniper', this)">🎯<br>Снайпер</div>
-        <div class="nav-item" onclick="switchTab('profile', this)">👤<br>Профиль</div>
-    </div>
+  <div class="nav">
+    <div class="nav-btn active" onclick="openTab('market', this)">🛍 Маркет</div>
+    <div class="nav-btn" onclick="openTab('games', this)">🎰 Ігри</div>
+    <div class="nav-btn" onclick="openTab('topup', this)">⭐ Поповнити</div>
+  </div>
 
-    <script>
-        const SUPABASE_URL = 'https://supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_qObORUrGEVHD9WuXzzaf_A_bUzzUhz3';
-        const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  <script>
+    const SUPABASE_URL = 'https://irnkyurprblnliqzbaoq.supabase.co/rest/v1/';
+    const SUPABASE_KEY = 'sb_publishable_qObORUrGEVHD9WuXzzaf_A_bUzzUhz3';
+    const BOT_USERNAME = 'GiftteUP_bot';
 
-        const tg = window.Telegram.WebApp;
-        tg.expand();
+    const db = SUPABASE_URL.startsWith('http') ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+    const tg = window.Telegram.WebApp;
+    tg.expand();
 
-        async function initUser() {
-            const user = tg.initDataUnsafe?.user || { id: 123456, first_name: 'Гость', username: 'guest' };
-            document.getElementById('user-name').innerText = user.first_name;
+    const user = tg.initDataUnsafe?.user || { id: 111222333, first_name: 'Тест' };
+    let balance = 0;
+    let selectedTopup = 50;
 
-            let { data } = await db.from('users').select('*').eq('telegram_id', user.id).single();
-            if (!data) {
-                const { data: newUser } = await db.from('users').insert([
-                    { telegram_id: user.id, username: user.username || user.first_name, balance: 0 }
-                ]).select().single();
-                data = newUser;
-            }
-            if (data) {
-                document.getElementById('user-balance').innerText = `⭐️ ${data.balance} Stars`;
-                document.getElementById('profile-balance').innerText = `${data.balance} ⭐️`;
-            }
-        }
+    document.getElementById('userName').textContent = user.first_name;
+    document.getElementById('userId').textContent = 'ID: ' + user.id;
+    document.getElementById('avatar').textContent = user.first_name[0];
 
-        initUser();
+    const gifts = [
+      { name: 'Ведмедик', price: 50, emoji: '🧸' },
+      { name: 'Кристал', price: 120, emoji: '💎' },
+      { name: 'Ракета', price: 200, emoji: '🚀' },
+      { name: 'Кепка Дурова', price: 500, emoji: '🧢' }
+    ];
 
-        function switchTab(tabName, element) {
-            document.querySelectorAll('.content').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-            document.getElementById('tab-' + tabName).classList.add('active');
-            element.classList.add('active');
-        }
-    </script>
-</body>
-</html>
+    document.getElementById('marketGrid').innerHTML = gifts.map((g, i) => `
+      <div class="card">
+        <div class="emoji">${g.emoji}</div>
+        <div class="title">${g.name}</div>
+        <button class="btn" onclick="buyGift(${i})">
+          ${g.price} <svg width="14" height="14"><use href="#star"/></svg>
+        </button>
+      </div>
+    `).join('');
+
+    async function loadBalance() {
+      if (!db) { setBalance(100); return; }
+      const { data } = await db.from('users').select('balance').eq('telegram_id', user.id).single();
+      if (data) {
+        setBalance(data.balance);
+      } else {
+        await db.from('users').insert([{ telegram_id: user.id, username: user.first_name, balance: 0 }]);
+        setBalance(0);
+      }
+    }
+
+    async function setBalance(val) {
+      balance = val;
+      document.getElementById('balance').textContent = balance;
+      if (db) await db.from('users').update({ balance }).eq('telegram_id', user.id);
+    }
+
+    async function buyGift(i) {
+      const g = gifts[i];
+      if (balance < g.price) { notify('Не вистачає зірок!'); openTab('topup'); return; }
+      await setBalance(balance - g.price);
+      notify('Куплено: ' + g.name + '!');
+    }
+
+    async function spinGame() {
+      if (balance < 25) { notify('Потрібно 25 зірок!'); openTab('topup'); return; }
+      const btn = document.getElementById('spinBtn');
+      const slot = document.getElementById('slotDisplay');
+      btn.disabled = true;
+      await setBalance(balance - 25);
+
+      const icons = ['🧸', '💎', '👑', '🚀'];
+      let step = 0;
+      const timer = setInterval(() => { slot.textContent = icons[step++ % 4]; }, 100);
+
+      setTimeout(async () => {
+        clearInterval(timer);
+        const r = Math.random() * 100;
+        let win = 10, icon = '🧸';
+        if (r > 90) { win = 200; icon = '🚀'; }
+        else if (r > 60) { win = 50; icon = '💎'; }
+        slot.textContent = icon;
+        await setBalance(balance + win);
+        notify('Виграш: +' + win + ' зірок!');
+        btn.disabled = false;
+      }, 1500);
+    }
+
+    function pickAmount(el, amt) {
+      document.querySelectorAll('.topup-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedTopup = amt;
+      document.getElementById('payText').textContent = amt;
+    }
+
+    function payStars() {
+      if (BOT_USERNAME === 'GiftUP') {
+        notify('@GiftteUP_bot');
+        return;
+      }
+      tg.openTelegramLink(`https://t.me{BOT_USERNAME}?start=topup_${selectedTopup}`);
+    }
+
+    async function addTestStars() {
+      await setBalance(balance + 100);
+      notify('+100 тестових зірок додано!');
+    }
+
+    function openTab(name, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      if (btn) {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
